@@ -20,6 +20,7 @@
 #include "userinterface.h"
 #include "minidexed.h"
 #include <circle/logger.h>
+#include <circle/timer.h>
 #include <circle/string.h>
 #include <circle/startup.h>
 #include <string.h>
@@ -140,6 +141,22 @@ bool CUserInterface::Initialize (void)
 		}
 		else
 		{
+			// Reset the LCD into a known state (8-bit mode) before Circle
+			// switches it to 4-bit mode, as the HD44780 datasheet prescribes
+			for (unsigned n = 0; n < 3; n++)
+			{
+				u8 b = 0x3C;	// data nibble 3, backlight on, enable high
+				int r = m_pI2CMaster->Write (i2caddr, &b, 1);
+				CTimer::SimpleusDelay (5);
+				b = 0x38;		// enable low
+				m_pI2CMaster->Write (i2caddr, &b, 1);
+				CTimer::SimpleMsDelay (5);
+				if (n == 0)
+				{
+					LOGNOTE ("LCD: I2C test write to 0x%02X: %s", i2caddr, r < 0 ? "NO answer" : "OK");
+				}
+			}
+
 			m_pHD44780 = new CHD44780Device (m_pI2CMaster, i2caddr,
 							m_pConfig->GetLCDColumns (), m_pConfig->GetLCDRows ());
 			if (!m_pHD44780->Initialize ())
