@@ -36,7 +36,7 @@ CKernel::CKernel (void)
 	CStdlibAppStdio ("minidexed"),
 	m_Config (&mFileSystem),
 	m_GPIOManager (&mInterrupt),
- 	m_I2CMaster (CMachineInfo::Get ()->GetDevice (DeviceI2CMaster), TRUE),
+ 	m_I2CMaster (CMachineInfo::Get ()->GetDevice (DeviceI2CMaster), FALSE),
 	m_pSPIMaster (nullptr),
 	m_pDexed (0)
 {
